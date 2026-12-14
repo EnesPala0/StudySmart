@@ -58,3 +58,16 @@ Use pull requests to merge feature branches into develop.
 
 Do not automatically commit, push or merge changes without
 explicit user permission.
+
+## Simplicity and Educational Requirements
+
+- This is a small university course project.
+- Keep the code simple, short and understandable.
+- Prefer readable solutions over advanced abstractions.
+- Avoid overengineering and unnecessary design patterns.
+- Do not add unnecessary dependencies.
+- Implement one feature at a time.
+- Explain the generated code and its purpose.
+- Both team members must understand their own code.
+- Do not implement features outside the project requirements.
+- Document AI-assisted development honestly.
