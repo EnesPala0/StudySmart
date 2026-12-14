@@ -102,3 +102,8 @@
     color: #0052cc;
     border-radius: 10px;
 }
+.error-message {
+    color: #dc2626;
+    font-size: 13px;
+    margin: 0 0 12px 0;
+}
