@@ -11,12 +11,18 @@ import (
 )
 
 func main() {
-	config.Load()
-	_, err := database.Connect()
+	config.Load() //environment variable yüklüyoruz .env dosyasından
+	db, err := database.Connect()
 	if err != nil {
 		log.Fatal(err)
 	}
 	log.Println("Database connected succesfully")
+
+	err = database.Migrate(db) //migrate.go içindeki migrate fonksiyonunu çağırıyoruz
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Println("Database migration completed succesfully")
 
 	router := gin.Default()
 	routes.SetupRoutes(router)
