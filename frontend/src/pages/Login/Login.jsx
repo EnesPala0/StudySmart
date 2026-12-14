@@ -1,13 +1,20 @@
+import { GraduationCap } from "lucide-react";
 import "./Login.css";
 
 function Login() {
   return (
     <div className="login-page">
 
-      <div className="login-header">
-        <h1>StudySmart</h1>
-        <p>Sign in to manage your courses and daily study plan.</p>
+    <div className="login-header">
+       
+      <div className="login-icon">
+        <GraduationCap size={24} />
       </div>
+
+      <h1>StudySmart</h1>
+      <p>Sign in to manage your courses and daily study plan.</p>
+
+    </div>
 
       <div className="login-card">
         <form>
