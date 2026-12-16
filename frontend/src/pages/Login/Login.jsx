@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { GraduationCap } from "lucide-react";
 import "./Login.css";
@@ -75,7 +76,8 @@ function Login() {
 
         <div className="login-footer">
           <p>
-            Don't have an account? <a href="/register">Create an account</a>
+            Don't have an account?{" "}
+            <Link to="/register">Create an account</Link>
           </p>
         </div>
 
