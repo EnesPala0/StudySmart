@@ -1,8 +1,36 @@
+import { useState } from "react";
 import { GraduationCap } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./Register.css";
 
 function Register() {
+    const [fullName, setFullName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+
+    function handleRegister(e) {
+    e.preventDefault();
+
+    if (fullName.trim() === "") {
+        setError("Please enter your full name.");
+        return;
+    }
+
+    if (email.trim() === "") {
+        setError("Please enter your email address.");
+        return;
+    }
+
+    if (password === "") {
+        setError("Please enter your password.");
+        return;
+    }
+
+    setError("");
+    console.log("Registration form validation successful");
+}
+
     return (
         <div className="register-page">
 
@@ -18,7 +46,7 @@ function Register() {
             </div>
 
             <div className="register-card">
-                <form>
+                <form onSubmit={handleRegister}>
 
                     <div className="register-form-group">
                         <label htmlFor="fullName">Full Name</label>
@@ -26,6 +54,8 @@ function Register() {
                             type="text"
                             id="fullName"
                             placeholder="John Doe"
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
                         />
                     </div>
 
@@ -35,6 +65,8 @@ function Register() {
                             type="email"
                             id="email"
                             placeholder="alex.rivera@university.edu"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                         />
                     </div>
 
@@ -44,8 +76,11 @@ function Register() {
                             type="password"
                             id="password"
                             placeholder="Create a password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                         />
                     </div>
+                    {error && <p className="register-error">{error}</p>}
 
                     <button type="submit" className="register-button">
                         Create Account
