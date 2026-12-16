@@ -1,0 +1,110 @@
+.register-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.register-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.register-header h1 {
+    font-size: 26px;
+    color: #111827;
+    margin: 0 0 12px 0;
+}
+
+.register-header p {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+}
+.register-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 12px;
+    background-color: #eff6ff;
+    color: #0052cc;
+    border-radius: 10px;
+}
+.register-card {
+    width: 380px;
+    max-width: 100%;
+    background-color: #ffffff;
+    padding: 30px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+.register-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+.register-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+}
+.register-form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 13px;
+    background-color: #ffffff;
+    color: #111827;
+}
+.register-form-group input:focus {
+    outline: none;
+    border-color: #0052cc;
+    box-shadow: 0 0 0 2px rgba(0, 82, 204, 0.15);
+}
+
+.register-form-group input::placeholder {
+    color: #9ca3af;
+}
+.register-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #0052cc;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.register-button:hover {
+    background-color: #003fa3;
+}
+.register-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+    text-align: center;
+}
+
+.register-footer p {
+    font-size: 12px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.register-footer a {
+    color: #0052cc;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.register-footer a:hover {
+    text-decoration: underline;
+}
