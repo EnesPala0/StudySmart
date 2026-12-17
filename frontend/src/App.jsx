@@ -5,6 +5,7 @@ import Layout from "./components/Layout/Layout";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import MyCourses from "./pages/MyCourses/MyCourses";
 import StudyPlanner from "./pages/StudyPlanner/StudyPlanner";
+import WeeklyCalendar from "./pages/WeeklyCalendar/WeeklyCalendar";
 import "./App.css";
 
 function App() {
@@ -22,7 +23,7 @@ function App() {
 
                 <Route path="/planner" element={<StudyPlanner />} />
 
-                <Route path="/calendar" element={<h1>Weekly Calendar</h1>} />
+                <Route path="/calendar" element={<WeeklyCalendar />} />
 
             </Route>
             
