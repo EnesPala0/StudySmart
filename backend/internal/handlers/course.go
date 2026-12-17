@@ -1,0 +1,64 @@
+package handlers
+
+import (
+	"errors"
+	"time"
+
+	"github.com/EnesPala0/StudySmart/backend/internal/services"
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+)
+
+type CreateCourseRequest struct {
+	Name           string `json:"name" binding:"required,max=100"`
+	ExamDate       string `json:"exam_date" binding:"required,datetime=2006-01-02"`
+	Difficulty     int    `json:"difficulty" binding:"required,min=1,max=5"`
+	KnowledgeLevel int    `json:"knowledge_level" binding:"required,min=1,max=5"`
+}
+
+type CourseHandler struct {
+	db *gorm.DB
+}
+
+func NewCourseHandler(db *gorm.DB) *CourseHandler {
+	return &CourseHandler{db: db}
+}
+
+func (h *CourseHandler) CreateCourse(c *gin.Context) {
+	var req CreateCourseRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(400, gin.H{"error": "Invalid course data"})
+		return
+	}
+
+	examDate, err := time.Parse("2006-01-02", req.ExamDate)
+	if err != nil {
+		c.JSON(400, gin.H{"error": "Invalid exam date format"})
+		return
+	}
+
+	userID, exists := c.Get("userID")
+	id, ok := userID.(uint)
+	if !exists || !ok || id == 0 {
+		c.JSON(401, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	course, err := services.CreateCourse(
+		h.db,
+		id,
+		req.Name,
+		examDate,
+		req.Difficulty,
+		req.KnowledgeLevel,
+	)
+	if err != nil {
+		if errors.Is(err, services.ErrInvalidCourseName) {
+			c.JSON(400, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(500, gin.H{"error": "Internal server error"})
+		return
+	}
+	c.JSON(201, course)
+}

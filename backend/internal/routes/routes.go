@@ -16,8 +16,12 @@ func SetupRoutes(router *gin.Engine, db *gorm.DB) {
 	router.POST("/api/auth/login", authHandler.Login)
 
 	protected := router.Group("/api")
-	protected.Use(middleware.AuthMiddleware)
+	protected.Use(middleware.AuthMiddleware) // Apply authentication middleware to protected routes
 
 	protected.GET("/auth/check", handlers.AuthCheck)
+
+	courseHandler := handlers.NewCourseHandler(db)
+
+	protected.POST("/courses", courseHandler.CreateCourse)
 
 }
