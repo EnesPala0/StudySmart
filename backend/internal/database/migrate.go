@@ -5,7 +5,10 @@ import (
 	"gorm.io/gorm"
 )
 
-// database tablolarını modellere göre oluşturur ve düzenler. Eğer tablolar zaten varsa, mevcut tabloları değiştirmez.
+// database tablolarını modellere göre oluşturur ve günceller.
 func Migrate(db *gorm.DB) error {
-	return db.AutoMigrate(&models.User{})
+	return db.AutoMigrate(
+		&models.User{},
+		&models.Course{},
+	)
 }
