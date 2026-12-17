@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
 import Layout from "./components/Layout/Layout";
+import Dashboard from "./pages/Dashboard/Dashboard";
 import "./App.css";
 
 function App() {
@@ -13,7 +14,7 @@ function App() {
 
             <Route element={<Layout />}>
 
-                <Route path="/dashboard" element={<h1>Dashboard</h1>} />
+                <Route path="/dashboard" element={<Dashboard />} />
 
                 <Route path="/courses" element={<h1>My Courses</h1>} />
 
