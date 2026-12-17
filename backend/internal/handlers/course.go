@@ -62,3 +62,19 @@ func (h *CourseHandler) CreateCourse(c *gin.Context) {
 	}
 	c.JSON(201, course)
 }
+
+func (h *CourseHandler) GetCourses(c *gin.Context) {
+	userID, exists := c.Get("userID")
+	id, ok := userID.(uint)
+	if !exists || !ok || id == 0 {
+		c.JSON(401, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	courses, err := services.GetCourses(h.db, id)
+	if err != nil {
+		c.JSON(500, gin.H{"error": "Internal server error"})
+		return
+	}
+	c.JSON(200, courses)
+}

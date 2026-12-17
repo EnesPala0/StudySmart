@@ -33,3 +33,12 @@ func CreateCourse(db *gorm.DB, userID uint, name string, examDate time.Time, dif
 
 	return &course, nil
 }
+
+func GetCourses(db *gorm.DB, userID uint) ([]models.Course, error) {
+	courses := []models.Course{}
+	err := db.Where("user_id = ?", userID).Find(&courses).Error
+	if err != nil {
+		return nil, err
+	}
+	return courses, nil
+}
