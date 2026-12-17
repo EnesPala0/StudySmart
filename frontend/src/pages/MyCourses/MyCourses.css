@@ -1,0 +1,192 @@
+.courses-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.courses-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 8px 0;
+}
+
+.courses-header p {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.add-course-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    background-color: #0052cc;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-course-button:hover {
+    background-color: #003fa3;
+}
+.courses-table-container {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+.courses-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+.courses-table th {
+    background-color: #f9fafb;
+    text-align: left;
+    padding: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+}
+.courses-table td {
+    padding: 16px;
+    font-size: 14px;
+    color: #374151;
+    border-top: 1px solid #e5e7eb;
+}
+.courses-table td:first-child {
+    font-weight: 600;
+    color: #111827;
+}
+.courses-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+.courses-table th:last-child {
+    text-align: right;
+}
+
+.course-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+.edit-button {
+    padding: 7px 12px;
+    background-color: #ffffff;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-right: 8px;
+}
+
+.edit-button:hover {
+    background-color: #f3f4f6;
+}
+.delete-button {
+    padding: 7px 12px;
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    background-color: #fecaca;
+}
+.course-modal {
+    width: 420px;
+    max-width: calc(100% - 32px);
+    padding: 28px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.course-modal h2 {
+    font-size: 22px;
+    color: #111827;
+    margin: 0 0 24px 0;
+}
+.course-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.4);
+}
+.course-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.course-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+}
+.course-form-group input,
+.course-form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #111827;
+}
+.course-form-group input:focus,
+.course-form-group select:focus {
+    outline: none;
+    border-color: #0052cc;
+    box-shadow: 0 0 0 2px rgba(0, 82, 204, 0.15);
+}
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+.cancel-button {
+    padding: 10px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #374151;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.cancel-button:hover {
+    background-color: #f3f4f6;
+}
+.save-course-button {
+    padding: 10px 16px;
+    background-color: #0052cc;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.save-course-button:hover {
+    background-color: #003fa3;
+}
+.courses-table td.courses-empty {
+    text-align: center;
+    padding: 32px;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 400;
+}
