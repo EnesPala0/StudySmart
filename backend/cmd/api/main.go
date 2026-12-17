@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	config.Load() //environment variable yüklüyoruz .env dosyasından
+	config.Load() //environment variables yüklüyoruz .env dosyasından
 	db, err := database.Connect()
 	if err != nil {
 		log.Fatal(err)
@@ -25,7 +25,7 @@ func main() {
 	log.Println("Database migration completed succesfully")
 
 	router := gin.Default()
-	routes.SetupRoutes(router)
+	routes.SetupRoutes(router, db) //routes.go içindeki SetupRoutes fonksiyonunu çağırıyoruz
 	port := os.Getenv("APP_PORT")
 	err = router.Run(":" + port)
 	if err != nil {
