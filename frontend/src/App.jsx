@@ -4,6 +4,7 @@ import Register from "./pages/Register/Register";
 import Layout from "./components/Layout/Layout";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import MyCourses from "./pages/MyCourses/MyCourses";
+import StudyPlanner from "./pages/StudyPlanner/StudyPlanner";
 import "./App.css";
 
 function App() {
@@ -19,7 +20,7 @@ function App() {
 
                 <Route path="/courses" element={<MyCourses />} />
 
-                <Route path="/planner" element={<h1>Study Planner</h1>} />
+                <Route path="/planner" element={<StudyPlanner />} />
 
                 <Route path="/calendar" element={<h1>Weekly Calendar</h1>} />
 
