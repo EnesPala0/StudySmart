@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
+import Layout from "./components/Layout/Layout";
 import "./App.css";
 
 function App() {
@@ -9,6 +10,19 @@ function App() {
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+
+            <Route element={<Layout />}>
+
+                <Route path="/dashboard" element={<h1>Dashboard</h1>} />
+
+                <Route path="/courses" element={<h1>My Courses</h1>} />
+
+                <Route path="/planner" element={<h1>Study Planner</h1>} />
+
+                <Route path="/calendar" element={<h1>Weekly Calendar</h1>} />
+
+            </Route>
+            
         </Routes>
     );
 }
