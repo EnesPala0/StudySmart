@@ -10,6 +10,7 @@ import (
 )
 
 var ErrEmailAlreadyExists = errors.New("user with this email already exists")
+var ErrInvalidCredentials = errors.New("invalid email or password")
 
 // kullanıcının şifresini hasliyoruz
 func HashPassword(password string) (string, error) {
@@ -36,13 +37,13 @@ func RegisterUser(db *gorm.DB, name, email, password string) (*models.User, erro
 		return nil, err
 	}
 
-	user := &models.User{
+	user := models.User{
 		Name:         name,
 		Email:        email,
 		PasswordHash: hashedPassword,
 	}
 
-	err = db.Create(user).Error
+	err = db.Create(&user).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
 			return nil, ErrEmailAlreadyExists
@@ -51,5 +52,27 @@ func RegisterUser(db *gorm.DB, name, email, password string) (*models.User, erro
 		return nil, err
 	}
 
-	return user, nil
+	return &user, nil
+}
+
+func LoginUser(db *gorm.DB, email, password string) (*models.User, error) {
+	var user models.User
+	email = strings.ToLower(strings.TrimSpace(email))
+
+	err := db.Where("email = ?", email).First(&user).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrInvalidCredentials
+		}
+		return nil, err
+	}
+
+	err = bcrypt.CompareHashAndPassword(
+		[]byte(user.PasswordHash),
+		[]byte(password),
+	)
+	if err != nil {
+		return nil, ErrInvalidCredentials
+	}
+	return &user, nil
 }
