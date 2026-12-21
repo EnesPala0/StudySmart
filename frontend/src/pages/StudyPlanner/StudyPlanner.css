@@ -141,3 +141,68 @@
     white-space: nowrap;
     flex-shrink: 0;
 }
+@media (max-width: 767px) {
+
+    .planner-header p {
+        line-height: 1.5;
+    }
+
+    .planner-form-card {
+        padding: 16px;
+    }
+
+    .planner-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .planner-form-group {
+        width: 100%;
+    }
+
+    .planner-form-group input {
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    .generate-plan-button {
+        width: 100%;
+    }
+
+    .recommended-sessions {
+        padding: 16px;
+    }
+
+    .recommended-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .recommended-header p {
+        line-height: 1.5;
+    }
+
+    .session-item {
+        gap: 12px;
+        padding: 16px 0;
+    }
+
+    .session-info {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .session-info h3 {
+        line-height: 1.4;
+    }
+
+    .session-info p {
+        line-height: 1.5;
+    }
+
+    .session-duration {
+        font-size: 12px;
+    }
+}

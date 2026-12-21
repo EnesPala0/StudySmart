@@ -94,3 +94,71 @@
     text-decoration: line-through;
     color: #9ca3af;
 }
+@media (max-width: 1023px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-header p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .study-plan {
+        padding: 16px;
+    }
+
+    .study-plan-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .study-plan-header p {
+        line-height: 1.5;
+    }
+
+    .adjust-plan {
+        white-space: nowrap;
+    }
+
+    .study-task {
+        gap: 12px;
+        padding: 14px 0;
+    }
+
+    .study-task-info {
+        min-width: 0;
+        gap: 10px;
+    }
+
+    .study-task-info span {
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    .task-duration {
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+}
+
+    .dashboard-header h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-header p {
+        font-size: 14px;
+        line-height: 1.5;
+    }

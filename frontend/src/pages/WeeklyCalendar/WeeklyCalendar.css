@@ -20,8 +20,10 @@
 }
 .calendar-grid {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(150px, 1fr));
     gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 12px;
 }
 .calendar-day {
     background-color: #ffffff;
@@ -91,4 +93,51 @@
 .current-day .calendar-session {
     background-color: #edf4ff;
     border-color: #dbeafe;
+}
+@media (max-width: 1023px) {
+
+    .calendar-grid {
+        grid-template-columns: repeat(7, minmax(150px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 12px;
+    }
+}
+
+@media (max-width: 767px) {
+
+    .calendar-header {
+        margin-bottom: 24px;
+    }
+
+    .calendar-header h1 {
+        font-size: 24px;
+    }
+
+    .calendar-header p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .calendar-grid {
+        grid-template-columns: repeat(7, 150px);
+        gap: 12px;
+        scroll-snap-type: x proximity;
+    }
+
+    .calendar-day {
+        min-height: 340px;
+        scroll-snap-align: start;
+    }
+
+    .calendar-session {
+        padding: 10px;
+    }
+
+    .calendar-session-name {
+        font-size: 13px;
+    }
+
+    .calendar-session-duration {
+        font-size: 12px;
+    }
 }
