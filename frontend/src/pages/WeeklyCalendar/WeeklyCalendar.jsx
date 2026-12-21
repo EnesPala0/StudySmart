@@ -1,3 +1,4 @@
+import { formatDuration } from "../../utils/formatDuration";
 import "./WeeklyCalendar.css";
 
 function WeeklyCalendar() {
@@ -53,21 +54,7 @@ function WeeklyCalendar() {
         ]
     }
 ];
-function formatDuration(minutes) {
-  
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
 
-    if (hours === 0) {
-        return `${remainingMinutes}m`;
-    }
-
-    if (remainingMinutes === 0) {
-        return `${hours}h`;
-    }
-
-    return `${hours}h ${remainingMinutes}m`;
-}
 const today = new Date().toLocaleDateString("en-US", {
     weekday: "short"
 });

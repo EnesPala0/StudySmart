@@ -1,3 +1,5 @@
+import { formatDuration } from "../../utils/formatDuration";
+import { formatDate } from "../../utils/formatDate";
 import { useState } from "react";
 import "./StudyPlanner.css";
 
@@ -32,27 +34,6 @@ const [studyHours, setStudyHours] = useState("3.5");
 
 const [sessions, setSessions] = useState(initialSessions);
 
-function formatDuration(minutes) {
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
-
-    if (hours === 0) {
-        return `${remainingMinutes}m`;
-    }
-
-    if (remainingMinutes === 0) {
-        return `${hours}h`;
-    }
-
-    return `${hours}h ${remainingMinutes}m`;
-}
-function formatDate(date) {
-    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-    });
-}
 const totalMinutes = sessions.reduce(
     (total, session) => total + session.duration,
     0

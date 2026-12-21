@@ -1,3 +1,4 @@
+import { formatDuration } from "../../utils/formatDuration";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import StatCard from "../../components/StatCard/StatCard";
@@ -53,20 +54,7 @@ function Dashboard() {
         (total, task) => total + task.duration,
         0
     );
-function formatDuration(minutes) {
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
 
-    if (hours === 0) {
-        return `${remainingMinutes}m`;
-    }
-
-    if (remainingMinutes === 0) {
-        return `${hours}h`;
-    }
-
-    return `${hours}h ${remainingMinutes}m`;
-}
 
     return (
         <div className="dashboard-page">
