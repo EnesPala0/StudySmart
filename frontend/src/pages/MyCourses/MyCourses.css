@@ -190,3 +190,55 @@
     font-size: 14px;
     font-weight: 400;
 }
+@media (max-width: 767px) {
+
+    .courses-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .courses-header p {
+        line-height: 1.5;
+    }
+
+    .add-course-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .courses-table-container {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .courses-table th,
+    .courses-table td {
+        padding: 12px;
+    }
+
+    .course-modal {
+        width: calc(100% - 32px);
+        max-width: 420px;
+        max-height: calc(100dvh - 32px);
+        box-sizing: border-box;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .course-form-group input,
+    .course-form-group select {
+        box-sizing: border-box;
+        min-width: 0;
+        font-size: 16px;
+    }
+
+    .modal-actions {
+        gap: 8px;
+    }
+
+    .modal-actions button {
+        flex: 1;
+        padding: 12px;
+    }
+}

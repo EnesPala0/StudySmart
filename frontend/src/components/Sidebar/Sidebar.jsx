@@ -10,9 +10,12 @@ import {
 
 import "./Sidebar.css";
 
-function Sidebar() {
+function Sidebar({ isOpen, onNavigate }) {
     return (
-        <aside className="sidebar">
+        <aside
+            id="main-sidebar"
+            className={`sidebar ${isOpen ? "sidebar-open" : ""}`}
+        >
 
             <div className="sidebar-brand">
                 <GraduationCap size={24} />
@@ -21,29 +24,50 @@ function Sidebar() {
 
             <nav className="sidebar-nav">
 
-                <NavLink to="/dashboard" className="sidebar-link">
+                <NavLink 
+                    to="/dashboard" 
+                    className="sidebar-link"
+                    onClick={onNavigate}
+                >
+
                     <LayoutDashboard size={18} />
                     <span>Dashboard</span>
                 </NavLink>
 
-                <NavLink to="/courses" className="sidebar-link">
+                <NavLink 
+                    to="/courses" 
+                    className="sidebar-link"
+                    onClick={onNavigate}
+                >
                     <BookOpen size={18} />
                     <span>My Courses</span>
                 </NavLink>
 
-                <NavLink to="/planner" className="sidebar-link">
+                <NavLink 
+                    to="/planner" 
+                    className="sidebar-link"
+                    onClick={onNavigate}
+                >
                     <ClipboardList size={18} />
                     <span>Study Planner</span>
                 </NavLink>
 
-                <NavLink to="/calendar" className="sidebar-link">
+                <NavLink 
+                    to="/calendar" 
+                    className="sidebar-link"
+                    onClick={onNavigate}
+                >
                     <CalendarDays size={18} />
                     <span>Weekly Calendar</span>
                 </NavLink>
 
             </nav>
 
-            <Link to="/login" className="sidebar-logout">
+            <Link 
+                to="/login" 
+                className="sidebar-logout"
+                onClick={onNavigate}
+            >
                 <LogOut size={18} />
                 <span>Logout</span>
             </Link>

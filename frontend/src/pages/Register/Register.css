@@ -113,3 +113,44 @@
     font-size: 13px;
     margin: 0 0 12px 0;
 }
+@media (max-width: 767px) {
+
+    .register-page {
+        min-height: 100dvh;
+        padding: 24px 16px;
+        box-sizing: border-box;
+    }
+
+    .register-header {
+        max-width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .register-header h1 {
+        font-size: 24px;
+    }
+
+    .register-header p {
+        line-height: 1.5;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 380px;
+        padding: 24px;
+        box-sizing: border-box;
+    }
+
+    .register-form-group input {
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    .register-footer p {
+        line-height: 1.5;
+    }
+
+    .register-button {
+        min-height: 44px;
+    }
+}

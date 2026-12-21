@@ -68,3 +68,26 @@
     background-color: #f3f4f6;
     color: #dc2626;
 }
+@media (max-width: 767px) {
+    .sidebar {
+        display: none;
+        width: 100%;
+        height: auto;
+        position: static;
+        box-sizing: border-box;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .sidebar.sidebar-open {
+        display: flex;
+    }
+
+    .sidebar-brand {
+        display: none;
+    }
+
+    .sidebar-logout {
+        margin-top: 16px;
+    }
+}
