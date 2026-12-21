@@ -55,3 +55,34 @@ func GetCourseByID(db *gorm.DB, userID uint, courseID uint) (*models.Course, err
 	}
 	return &course, nil
 }
+
+func UpdateCourse(db *gorm.DB, userID uint, courseID uint, name string, examDate time.Time, difficulty int, knowledgeLevel int) (*models.Course, error) {
+	name = strings.TrimSpace(name)
+	if name == "" || utf8.RuneCountInString(name) > 100 {
+		return nil, ErrInvalidCourseName
+	}
+
+	course, err := GetCourseByID(db, userID, courseID)
+	if err != nil {
+		return nil, err
+	}
+
+	course.Name = name
+	course.ExamDate = examDate
+	course.Difficulty = difficulty
+	course.KnowledgeLevel = knowledgeLevel
+
+	result := db.Model(course).
+		Where("user_id = ?", userID).
+		Select("Name", "ExamDate", "Difficulty", "KnowledgeLevel").
+		Updates(course)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return nil, ErrCourseNotFound
+	}
+	return course, nil
+}

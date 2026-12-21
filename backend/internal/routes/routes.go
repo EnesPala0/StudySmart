@@ -25,4 +25,5 @@ func SetupRoutes(router *gin.Engine, db *gorm.DB) {
 	protected.POST("/courses", courseHandler.CreateCourse)
 	protected.GET("/courses", courseHandler.GetCourses)
 	protected.GET("/courses/:id", courseHandler.GetCourseByID)
+	protected.PUT("/courses/:id", courseHandler.UpdateCourse)
 }
