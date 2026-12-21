@@ -1,3 +1,4 @@
+import { formatDate } from "../../utils/formatDate";
 import { useState, useRef } from "react";
 import { Plus } from "lucide-react";
 import "./MyCourses.css";
@@ -50,14 +51,6 @@ function MyCourses() {
         knowledge: 4
     }
 ]);
-
-  function formatDate(date) {
-    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-    });
-}
 
   function handleDelete(id) {
 
