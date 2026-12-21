@@ -11,6 +11,7 @@ import (
 )
 
 var ErrInvalidCourseName = errors.New("invalid course name")
+var ErrCourseNotFound = errors.New("course not found")
 
 func CreateCourse(db *gorm.DB, userID uint, name string, examDate time.Time, difficulty int, knowledgeLevel int) (*models.Course, error) {
 	name = strings.TrimSpace(name)
@@ -41,4 +42,16 @@ func GetCourses(db *gorm.DB, userID uint) ([]models.Course, error) {
 		return nil, err
 	}
 	return courses, nil
+}
+
+func GetCourseByID(db *gorm.DB, userID uint, courseID uint) (*models.Course, error) {
+	var course models.Course
+	err := db.Where("id = ? AND user_id = ?", courseID, userID).First(&course).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrCourseNotFound
+		}
+		return nil, err
+	}
+	return &course, nil
 }
