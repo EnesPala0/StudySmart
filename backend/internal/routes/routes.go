@@ -26,4 +26,5 @@ func SetupRoutes(router *gin.Engine, db *gorm.DB) {
 	protected.GET("/courses", courseHandler.GetCourses)
 	protected.GET("/courses/:id", courseHandler.GetCourseByID)
 	protected.PUT("/courses/:id", courseHandler.UpdateCourse)
+	protected.DELETE("/courses/:id", courseHandler.DeleteCourse)
 }

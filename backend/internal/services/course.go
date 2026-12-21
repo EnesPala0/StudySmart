@@ -86,3 +86,14 @@ func UpdateCourse(db *gorm.DB, userID uint, courseID uint, name string, examDate
 	}
 	return course, nil
 }
+
+func DeleteCourse(db *gorm.DB, userID uint, courseID uint) error {
+	result := db.Where("id = ? AND user_id = ?", courseID, userID).Delete(&models.Course{})
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return ErrCourseNotFound
+	}
+	return nil
+}
