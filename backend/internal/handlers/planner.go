@@ -146,3 +146,34 @@ func (h *PlannerHandler) GetStudyPlanByID(c *gin.Context) {
 
 	c.JSON(200, plan)
 }
+
+func (h *PlannerHandler) CompleteStudySession(c *gin.Context) {
+	userID, exists := c.Get("userID")
+	id, ok := userID.(uint)
+
+	if !exists || !ok || id == 0 {
+		c.JSON(401, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	sessionIDParam := c.Param("id")
+	sessionID, err := strconv.ParseUint(sessionIDParam, 10, strconv.IntSize)
+
+	if err != nil || sessionID == 0 {
+		c.JSON(400, gin.H{"error": "Invalid session ID"})
+		return
+	}
+
+	session, err := services.CompleteStudySession(h.db, id, uint(sessionID))
+	if err != nil {
+		if errors.Is(err, services.ErrSessionNotFound) {
+			c.JSON(404, gin.H{"error": err.Error()})
+			return
+		}
+
+		c.JSON(500, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(200, session)
+}

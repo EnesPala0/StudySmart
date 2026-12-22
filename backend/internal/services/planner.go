@@ -21,6 +21,7 @@ var ErrNoCourses = errors.New("no courses available")
 var ErrNoEligibleCourses = errors.New("no courses with upcoming exams")
 var ErrPlanAlreadyExists = errors.New("a study plan already exists for this date")
 var ErrPlanNotFound = errors.New("study plan not found")
+var ErrSessionNotFound = errors.New("study session not found")
 
 func daysUntilExam(examDate time.Time, planDate time.Time) int {
 	examDate = time.Date(
@@ -175,10 +176,11 @@ func GenerateStudyPlan(db *gorm.DB, userID uint, planDate time.Time, dailyMinute
 				return err
 			}
 
-			plan.Sessions = append(plan.Sessions, session)
 		}
 
-		return nil
+		return tx.
+			Preload("Sessions.Course", includeDeletedCourses).
+			First(&plan, plan.ID).Error
 	})
 
 	if err != nil {
@@ -202,7 +204,7 @@ func GetStudyPlans(db *gorm.DB, userID uint, from, to time.Time) ([]models.Study
 	}
 
 	err := query.
-		Preload("Sessions").
+		Preload("Sessions.Course", includeDeletedCourses).
 		Order("date ASC").
 		Find(&plans).Error
 
@@ -218,7 +220,7 @@ func GetStudyPlanByID(db *gorm.DB, userID uint, planID uint) (*models.StudyPlan,
 
 	err := db.
 		Where("id = ? AND user_id = ?", planID, userID).
-		Preload("Sessions").
+		Preload("Sessions.Course", includeDeletedCourses).
 		First(&plan).Error
 
 	if err != nil {
@@ -230,4 +232,47 @@ func GetStudyPlanByID(db *gorm.DB, userID uint, planID uint) (*models.StudyPlan,
 	}
 
 	return &plan, nil
+}
+
+func CompleteStudySession(db *gorm.DB, userID uint, sessionID uint) (*models.StudySession, error) {
+	var session models.StudySession
+
+	ownedPlans := db.Model(&models.StudyPlan{}).
+		Select("id").
+		Where("user_id = ?", userID)
+
+	err := db.Where("id = ? AND study_plan_id IN (?)", sessionID, ownedPlans).
+		Preload("Course", includeDeletedCourses).
+		First(&session).Error
+
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrSessionNotFound
+		}
+
+		return nil, err
+	}
+
+	if session.IsCompleted {
+		return &session, nil
+	}
+
+	now := time.Now()
+
+	session.IsCompleted = true
+	session.CompletedAt = &now
+
+	err = db.Model(&session).
+		Select("IsCompleted", "CompletedAt").
+		Updates(&session).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &session, nil
+}
+
+func includeDeletedCourses(db *gorm.DB) *gorm.DB {
+	return db.Unscoped()
 }

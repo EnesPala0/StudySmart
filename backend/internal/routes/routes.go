@@ -33,5 +33,6 @@ func SetupRoutes(router *gin.Engine, db *gorm.DB) {
 	protected.POST("/plans/generate", plannerHandler.GenerateStudyPlan)
 	protected.GET("/plans", plannerHandler.GetStudyPlans)
 	protected.GET("/plans/:id", plannerHandler.GetStudyPlanByID)
+	protected.PATCH("/sessions/:id/complete", plannerHandler.CompleteStudySession)
 
 }
