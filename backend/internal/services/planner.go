@@ -1,6 +1,18 @@
 package services
 
-import "time"
+import (
+	"sort"
+	"time"
+
+	"github.com/EnesPala0/StudySmart/backend/internal/models"
+)
+
+type courseAllocation struct {
+	CourseID  uint
+	Score     float64
+	Minutes   int
+	Remainder float64
+}
 
 func daysUntilExam(examDate time.Time, planDate time.Time) int {
 	examDate = time.Date(
@@ -42,4 +54,63 @@ func calculateStudyMinutes(dailyMinutes int, courseScore float64, totalScore flo
 
 	studyMinutes := float64(dailyMinutes) * courseScore / totalScore
 	return studyMinutes
+}
+
+func calculateAllocations(courses []models.Course, planDate time.Time, dailyMinutes int) []courseAllocation {
+	allocations := []courseAllocation{}
+	totalScore := 0.0
+
+	// Derslerin öncelik puanlarını hesaplıyoruz.
+	for _, course := range courses {
+		days := daysUntilExam(course.ExamDate, planDate)
+		if days < 0 {
+			continue
+		}
+
+		score := calculatePriority(
+			days,
+			course.Difficulty,
+			course.KnowledgeLevel,
+		)
+
+		totalScore += score
+
+		allocations = append(allocations, courseAllocation{
+			CourseID: course.ID,
+			Score:    score,
+		})
+	}
+
+	if totalScore <= 0 || dailyMinutes <= 0 {
+		return allocations
+	}
+
+	allocatedMinutes := 0
+
+	// Her derse ayrılacak çalışma süresini hesaplıyoruz.
+	for i := range allocations {
+		rawMinutes := calculateStudyMinutes(
+			dailyMinutes,
+			allocations[i].Score,
+			totalScore,
+		)
+
+		allocations[i].Minutes = int(rawMinutes)
+		allocations[i].Remainder = rawMinutes - float64(allocations[i].Minutes)
+		allocatedMinutes += allocations[i].Minutes
+	}
+
+	remainingMinutes := dailyMinutes - allocatedMinutes
+
+	// Dersleri ondalık kalanlarına göre büyükten küçüğe sıralıyoruz.
+	sort.SliceStable(allocations, func(i, j int) bool {
+		return allocations[i].Remainder > allocations[j].Remainder
+	})
+
+	// Dağıtılmamış dakikaları derslere ekliyoruz.
+	for i := 0; i < remainingMinutes && i < len(allocations); i++ {
+		allocations[i].Minutes++
+	}
+
+	return allocations
 }
