@@ -20,6 +20,7 @@ var ErrInvalidDailyMinutes = errors.New("daily minutes must be between 1 and 144
 var ErrNoCourses = errors.New("no courses available")
 var ErrNoEligibleCourses = errors.New("no courses with upcoming exams")
 var ErrPlanAlreadyExists = errors.New("a study plan already exists for this date")
+var ErrPlanNotFound = errors.New("study plan not found")
 
 func daysUntilExam(examDate time.Time, planDate time.Time) int {
 	examDate = time.Date(
@@ -181,6 +182,50 @@ func GenerateStudyPlan(db *gorm.DB, userID uint, planDate time.Time, dailyMinute
 	})
 
 	if err != nil {
+		return nil, err
+	}
+
+	return &plan, nil
+}
+
+func GetStudyPlans(db *gorm.DB, userID uint, from, to time.Time) ([]models.StudyPlan, error) {
+	plans := []models.StudyPlan{}
+
+	query := db.Where("user_id = ?", userID)
+
+	if !from.IsZero() {
+		query = query.Where("date >= ?", from)
+	}
+
+	if !to.IsZero() {
+		query = query.Where("date <= ?", to)
+	}
+
+	err := query.
+		Preload("Sessions").
+		Order("date ASC").
+		Find(&plans).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return plans, nil
+}
+
+func GetStudyPlanByID(db *gorm.DB, userID uint, planID uint) (*models.StudyPlan, error) {
+	var plan models.StudyPlan
+
+	err := db.
+		Where("id = ? AND user_id = ?", planID, userID).
+		Preload("Sessions").
+		First(&plan).Error
+
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrPlanNotFound
+		}
+
 		return nil, err
 	}
 

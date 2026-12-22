@@ -31,4 +31,7 @@ func SetupRoutes(router *gin.Engine, db *gorm.DB) {
 	plannerHandler := handlers.NewPlannerHandler(db)
 
 	protected.POST("/plans/generate", plannerHandler.GenerateStudyPlan)
+	protected.GET("/plans", plannerHandler.GetStudyPlans)
+	protected.GET("/plans/:id", plannerHandler.GetStudyPlanByID)
+
 }
