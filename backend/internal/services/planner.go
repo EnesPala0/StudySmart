@@ -19,6 +19,7 @@ type courseAllocation struct {
 var ErrInvalidDailyMinutes = errors.New("daily minutes must be between 1 and 1440")
 var ErrNoCourses = errors.New("no courses available")
 var ErrNoEligibleCourses = errors.New("no courses with upcoming exams")
+var ErrPlanAlreadyExists = errors.New("a study plan already exists for this date")
 
 func daysUntilExam(examDate time.Time, planDate time.Time) int {
 	examDate = time.Date(
@@ -163,7 +164,11 @@ func GenerateStudyPlan(db *gorm.DB, userID uint, planDate time.Time, dailyMinute
 				IsCompleted:    false,
 			}
 
-			if err := tx.Create(&session).Error; err != nil {
+			if err := tx.Create(&plan).Error; err != nil {
+				if errors.Is(err, gorm.ErrDuplicatedKey) {
+					return ErrPlanAlreadyExists
+				}
+
 				return err
 			}
 
