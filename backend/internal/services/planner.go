@@ -148,10 +148,16 @@ func GenerateStudyPlan(db *gorm.DB, userID uint, planDate time.Time, dailyMinute
 	}
 
 	err = db.Transaction(func(tx *gorm.DB) error {
+		// Çalışma planını oluşturuyoruz.
 		if err := tx.Create(&plan).Error; err != nil {
+			if errors.Is(err, gorm.ErrDuplicatedKey) {
+				return ErrPlanAlreadyExists
+			}
+
 			return err
 		}
 
+		// Plana bağlı çalışma oturumlarını oluşturuyoruz.
 		for _, allocation := range allocations {
 			if allocation.Minutes <= 0 {
 				continue
@@ -164,16 +170,11 @@ func GenerateStudyPlan(db *gorm.DB, userID uint, planDate time.Time, dailyMinute
 				IsCompleted:    false,
 			}
 
-			if err := tx.Create(&plan).Error; err != nil {
-				if errors.Is(err, gorm.ErrDuplicatedKey) {
-					return ErrPlanAlreadyExists
-				}
-
+			if err := tx.Create(&session).Error; err != nil {
 				return err
 			}
 
 			plan.Sessions = append(plan.Sessions, session)
-
 		}
 
 		return nil
