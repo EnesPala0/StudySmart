@@ -1,10 +1,12 @@
 package services
 
 import (
+	"errors"
 	"sort"
 	"time"
 
 	"github.com/EnesPala0/StudySmart/backend/internal/models"
+	"gorm.io/gorm"
 )
 
 type courseAllocation struct {
@@ -13,6 +15,10 @@ type courseAllocation struct {
 	Minutes   int
 	Remainder float64
 }
+
+var ErrInvalidDailyMinutes = errors.New("daily minutes must be between 1 and 1440")
+var ErrNoCourses = errors.New("no courses available")
+var ErrNoEligibleCourses = errors.New("no courses with upcoming exams")
 
 func daysUntilExam(examDate time.Time, planDate time.Time) int {
 	examDate = time.Date(
@@ -113,4 +119,64 @@ func calculateAllocations(courses []models.Course, planDate time.Time, dailyMinu
 	}
 
 	return allocations
+}
+
+func GenerateStudyPlan(db *gorm.DB, userID uint, planDate time.Time, dailyMinutes int) (*models.StudyPlan, error) {
+	if dailyMinutes < 1 || dailyMinutes > 1440 {
+		return nil, ErrInvalidDailyMinutes
+	}
+
+	courses, err := GetCourses(db, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(courses) == 0 {
+		return nil, ErrNoCourses
+	}
+
+	allocations := calculateAllocations(courses, planDate, dailyMinutes)
+	if len(allocations) == 0 {
+		return nil, ErrNoEligibleCourses
+	}
+
+	plan := models.StudyPlan{
+		UserID:       userID,
+		Date:         planDate,
+		TotalMinutes: dailyMinutes,
+	}
+
+	err = db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(&plan).Error; err != nil {
+			return err
+		}
+
+		for _, allocation := range allocations {
+			if allocation.Minutes <= 0 {
+				continue
+			}
+
+			session := models.StudySession{
+				StudyPlanID:    plan.ID,
+				CourseID:       allocation.CourseID,
+				PlannedMinutes: allocation.Minutes,
+				IsCompleted:    false,
+			}
+
+			if err := tx.Create(&session).Error; err != nil {
+				return err
+			}
+
+			plan.Sessions = append(plan.Sessions, session)
+
+		}
+
+		return nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &plan, nil
 }
