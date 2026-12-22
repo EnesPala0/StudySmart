@@ -6,6 +6,7 @@ import (
 
 	"github.com/EnesPala0/StudySmart/backend/internal/config"
 	"github.com/EnesPala0/StudySmart/backend/internal/database"
+	"github.com/EnesPala0/StudySmart/backend/internal/middleware"
 	"github.com/EnesPala0/StudySmart/backend/internal/routes"
 	"github.com/gin-gonic/gin"
 )
@@ -25,6 +26,7 @@ func main() {
 	log.Println("Database migration completed succesfully")
 
 	router := gin.Default()
+	router.Use(middleware.CORSMiddleware())
 	routes.SetupRoutes(router, db) //routes.go içindeki SetupRoutes fonksiyonunu çağırıyoruz
 	port := os.Getenv("APP_PORT")
 	err = router.Run(":" + port)
