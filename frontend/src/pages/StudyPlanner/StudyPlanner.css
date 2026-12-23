@@ -206,3 +206,13 @@
         font-size: 12px;
     }
 }
+.generate-plan-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.planner-error {
+    color: #dc2626;
+    font-size: 14px;
+    margin-top: 12px;
+}

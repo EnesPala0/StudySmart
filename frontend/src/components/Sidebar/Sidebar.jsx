@@ -1,3 +1,4 @@
+import { clearAuthSession } from "../../services/authSession";
 import { NavLink, Link } from "react-router-dom";
 import {
     GraduationCap,
@@ -11,6 +12,12 @@ import {
 import "./Sidebar.css";
 
 function Sidebar({ isOpen, onNavigate }) {
+
+    function handleLogout() {
+        clearAuthSession();
+        onNavigate?.();
+    }
+
     return (
         <aside
             id="main-sidebar"
@@ -66,7 +73,7 @@ function Sidebar({ isOpen, onNavigate }) {
             <Link 
                 to="/login" 
                 className="sidebar-logout"
-                onClick={onNavigate}
+                onClick={handleLogout}
             >
                 <LogOut size={18} />
                 <span>Logout</span>

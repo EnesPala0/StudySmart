@@ -1,6 +1,12 @@
 import { formatDate } from "../../utils/formatDate";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Plus } from "lucide-react";
+import {
+    getCourses,
+    createCourse,
+    updateCourse,
+    deleteCourse
+} from "../../services/courseService";
 import "./MyCourses.css";
 
 function MyCourses() {
@@ -14,45 +20,45 @@ function MyCourses() {
     knowledge: "3"
 });
 
-  const [courses, setCourses] = useState([
-    {
-        id: 1,
-        name: "Data Structures & Algorithms",
-        examDate: "2026-12-18",
-        difficulty: 4,
-        knowledge: 3
-    },
-    {
-        id: 2,
-        name: "Computer Architecture",
-        examDate: "2026-12-21",
-        difficulty: 5,
-        knowledge: 2
-    },
-    {
-        id: 3,
-        name: "Operating Systems",
-        examDate: "2026-12-23",
-        difficulty: 4,
-        knowledge: 3
-    },
-    {
-        id: 4,
-        name: "Discrete Mathematics",
-        examDate: "2026-12-26",
-        difficulty: 3,
-        knowledge: 4
-    },
-    {
-        id: 5,
-        name: "Database Systems",
-        examDate: "2026-12-29",
-        difficulty: 2,
-        knowledge: 4
-    }
-]);
+  const [courses, setCourses] = useState([]);
+const [loadingCourses, setLoadingCourses] = useState(true);
+const [coursesError, setCoursesError] = useState("");
+const [savingCourse, setSavingCourse] = useState(false);
+const [deletingCourseId, setDeletingCourseId] = useState(null);
+const [formError, setFormError] = useState("");
 
-  function handleDelete(id) {
+useEffect(() => {
+    let active = true;
+
+    async function loadCourses() {
+        try {
+            const data = await getCourses();
+
+            if (active) {
+                setCourses(data);
+            }
+        } catch (error) {
+            if (active) {
+                setCoursesError(error.message);
+            }
+        } finally {
+            if (active) {
+                setLoadingCourses(false);
+            }
+        }
+    }
+
+    loadCourses();
+
+    return () => {
+        active = false;
+    };
+}, []);
+
+  async function handleDelete(id) {
+    if (deletingCourseId !== null) {
+        return;
+    }
 
     const confirmed = window.confirm(
         "Are you sure you want to delete this course?"
@@ -62,12 +68,25 @@ function MyCourses() {
         return;
     }
 
-    setCourses((prevCourses) =>
-        prevCourses.filter((course) => course.id !== id)
-    );
+    try {
+        setDeletingCourseId(id);
+
+        await deleteCourse(id);
+
+        setCourses((prevCourses) =>
+            prevCourses.filter((course) => course.id !== id)
+        );
+
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        setDeletingCourseId(null);
+    }
 }
 
   function openCourseModal() {
+    setFormError("");
+
     setEditingCourseId(null);
 
     setCourseForm({
@@ -80,6 +99,8 @@ function MyCourses() {
     modalRef.current.showModal();
 }
 function openEditModal(course) {
+    setFormError("");
+
     setEditingCourseId(course.id);
 
     setCourseForm({
@@ -103,11 +124,22 @@ function handleFormChange(e) {
         [name]: value
     }));
 }
-function handleSaveCourse(e) {
+async function handleSaveCourse(e) {
     e.preventDefault();
 
+    if (savingCourse) {
+        return;
+    }
+
+    setFormError("");
+
     if (courseForm.name.trim() === "") {
-        alert("Please enter a course name.");
+        setFormError("Please enter a course name.");
+        return;
+    }
+
+    if (courseForm.name.trim().length > 100) {
+        setFormError("Course name must not exceed 100 characters.");
         return;
     }
 
@@ -118,30 +150,41 @@ function handleSaveCourse(e) {
         knowledge: Number(courseForm.knowledge)
     };
 
-    if (editingCourseId !== null) {
+    try {
+        setSavingCourse(true);
 
-        setCourses((prevCourses) =>
-            prevCourses.map((course) =>
-                course.id === editingCourseId
-                    ? { ...course, ...courseData }
-                    : course
-            )
-        );
+        if (editingCourseId !== null) {
 
-    } else {
+            const updatedCourse = await updateCourse(
+                editingCourseId,
+                courseData
+            );
 
-        const newCourse = {
-            id: crypto.randomUUID(),
-            ...courseData
-        };
+            setCourses((prevCourses) =>
+                prevCourses.map((course) =>
+                    course.id === editingCourseId
+                        ? updatedCourse
+                        : course
+                )
+            );
 
-        setCourses((prevCourses) => [
-            ...prevCourses,
-            newCourse
-        ]);
+        } else {
+
+            const newCourse = await createCourse(courseData);
+
+            setCourses((prevCourses) => [
+                ...prevCourses,
+                newCourse
+            ]);
+        }
+
+        closeCourseModal();
+
+    } catch (error) {
+        setFormError(error.message);
+    } finally {
+        setSavingCourse(false);
     }
-
-    closeCourseModal();
 }
     return (
         <div className="courses-page">
@@ -216,13 +259,29 @@ function handleSaveCourse(e) {
 
                 </tr>
             ))}
-            {courses.length === 0 && (
-                <tr>
-                    <td colSpan={5} className="courses-empty">
-                        No courses added yet.
-                    </td>
-                </tr>
-            )}
+            {loadingCourses && (
+    <tr>
+        <td colSpan={5} className="courses-empty">
+            Loading courses...
+        </td>
+    </tr>
+)}
+
+{coursesError && (
+    <tr>
+        <td colSpan={5} className="courses-empty">
+            {coursesError}
+        </td>
+    </tr>
+)}
+
+{!loadingCourses && !coursesError && courses.length === 0 && (
+    <tr>
+        <td colSpan={5} className="courses-empty">
+            No courses added yet.
+        </td>
+    </tr>
+)}
 
         </tbody>
 
@@ -297,19 +356,35 @@ function handleSaveCourse(e) {
                 <option value="5">5</option>
             </select>
         </div>
-
+        {formError && (
+    <p className="course-form-error" role="alert">
+        {formError}
+    </p>
+)}
         <div className="modal-actions">
 
             <button
                 type="button"
                 onClick={closeCourseModal}
                 className="cancel-button"
+                disabled={savingCourse}
             >
                 Cancel
             </button>
 
-            <button type="submit" className="save-course-button">
-                {editingCourseId !== null ? "Save Changes" : "Add Course"}
+            <button 
+            type="submit" 
+            className="save-course-button" 
+            disabled={savingCourse}
+            >
+                {savingCourse 
+                ? "Saving..." : 
+                editingCourseId !== null
+                 ? "Save Changes"
+                : "Add Course"}
+
+                
+                
             </button>
 
         </div>

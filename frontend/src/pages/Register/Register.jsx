@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { GraduationCap } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { registerUser } from "../../services/authService";
 import "./Register.css";
 
 function Register() {
@@ -8,12 +9,25 @@ function Register() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
     e.preventDefault();
+
+    if (loading) {
+        return;
+    }
+
+    setError("");
 
     if (fullName.trim() === "") {
         setError("Please enter your full name.");
+        return;
+    }
+
+    if (fullName.trim().length > 100) {
+        setError("Full name must not exceed 100 characters.");
         return;
     }
 
@@ -22,13 +36,36 @@ function Register() {
         return;
     }
 
-    if (password === "") {
-        setError("Please enter your password.");
+    if (password.length < 8) {
+        setError("Password must be at least 8 characters.");
         return;
     }
 
-    setError("");
-    console.log("Registration form validation successful");
+    if (new TextEncoder().encode(password).length > 72) {
+        setError("Password must not exceed 72 bytes.");
+        return;
+    }
+
+    try {
+        setLoading(true);
+
+        await registerUser({
+            name: fullName.trim(),
+            email: email.trim(),
+            password: password
+        });
+
+        navigate("/login");
+
+    } catch (error) {
+        setError(
+            error.status
+                ? error.message
+                : "Unable to connect to the server."
+        );
+    } finally {
+        setLoading(false);
+    }
 }
 
     return (
@@ -82,8 +119,12 @@ function Register() {
                     </div>
                     {error && <p className="register-error">{error}</p>}
 
-                    <button type="submit" className="register-button">
-                        Create Account
+                    <button
+                        type="submit"
+                        className="register-button"
+                        disabled={loading}
+                    >
+                        {loading ? "Creating Account..." : "Create Account"}
                     </button>
 
                 </form>
