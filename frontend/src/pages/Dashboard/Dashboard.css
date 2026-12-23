@@ -162,3 +162,12 @@
         font-size: 14px;
         line-height: 1.5;
     }
+.dashboard-error {
+    color: #dc2626;
+    font-size: 14px;
+    margin: 12px 0;
+}
+
+.study-task-info input:disabled {
+    cursor: not-allowed;
+}
