@@ -1,0 +1,36 @@
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+}
+.stat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.stat-card-header span {
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.stat-card-icon {
+    display: flex;
+    align-items: center;
+    color: #0052cc;
+}
+
+.stat-card h2 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 8px 0;
+}
+
+.stat-card p {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+}
