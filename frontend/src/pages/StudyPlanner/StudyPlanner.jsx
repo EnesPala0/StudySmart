@@ -1,73 +1,120 @@
 import { formatDuration } from "../../utils/formatDuration";
 import { formatDate } from "../../utils/formatDate";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+    generatePlan,
+    getDailyPlan
+} from "../../services/planService";
+
+import { getLocalDate } from "../../utils/getLocalDate";
 import "./StudyPlanner.css";
 
 function StudyPlanner() {
-  const initialSessions = [
-    {
-        id: 1,
-        name: "Data Structures & Algorithms",
-        examDate: "2026-12-18",
-        difficulty: 4,
-        knowledge: 3,
-        duration: 90
-    },
-    {
-        id: 2,
-        name: "Computer Architecture",
-        examDate: "2026-12-21",
-        difficulty: 5,
-        knowledge: 2,
-        duration: 75
-    },
-    {
-        id: 3,
-        name: "Operating Systems",
-        examDate: "2026-12-23",
-        difficulty: 4,
-        knowledge: 3,
-        duration: 45
-    }
-];
-const [studyHours, setStudyHours] = useState("3.5");
+  const [studyHours, setStudyHours] = useState("3.5");
+const [plan, setPlan] = useState(null);
+const [loading, setLoading] = useState(false);
+const [loadingPlan, setLoadingPlan] = useState(true);
+const [error, setError] = useState("");
+const [existingPlanConflict, setExistingPlanConflict] = useState(false);
 
-const [sessions, setSessions] = useState(initialSessions);
+const today = getLocalDate();
+
+const sessions = plan?.sessions || [];
 
 const totalMinutes = sessions.reduce(
-    (total, session) => total + session.duration,
+    (total, session) => total + session.planned_minutes,
     0
 );
-function handleGeneratePlan(e) {
+
+useEffect(() => {
+    let active = true;
+
+    async function loadPlan() {
+        try {
+            const existingPlan = await getDailyPlan(today);
+
+            if (active) {
+                setPlan(existingPlan);
+            }
+        } catch (error) {
+            if (active) {
+                setError(error.message);
+            }
+        } finally {
+            if (active) {
+                setLoadingPlan(false);
+            }
+        }
+    }
+
+    loadPlan();
+
+    return () => {
+        active = false;
+    };
+}, [today]);
+
+async function handleGeneratePlan(e) {
     e.preventDefault();
+
+    if (loading || loadingPlan || plan || existingPlanConflict) {
+        return;
+    }
+
+    setError("");
 
     const availableMinutes = Math.round(Number(studyHours) * 60);
 
-    const initialTotal = initialSessions.reduce(
-        (total, session) => total + session.duration,
-        0
-    );
+    if (
+        !Number.isInteger(availableMinutes) ||
+        availableMinutes < 1 ||
+        availableMinutes > 1440
+    ) {
+        setError("Please enter a valid study duration.");
+        return;
+    }
 
-    let allocatedMinutes = 0;
+    try {
+        setLoading(true);
 
-    const newSessions = initialSessions.map((session, index) => {
+        const newPlan = await generatePlan(
+            today,
+            availableMinutes
+        );
 
-        const duration =
-            index === initialSessions.length - 1
-                ? availableMinutes - allocatedMinutes
-                : Math.floor(
-                    (session.duration / initialTotal) * availableMinutes
-                );
+        setPlan(newPlan);
 
-        allocatedMinutes += duration;
+    } catch (error) {
+        setError(error.message);
 
-        return {
-            ...session,
-            duration: duration
-        };
-    });
+        if (error.status === 409) {
+            setExistingPlanConflict(true);
+        }
+    } finally {
+        setLoading(false);
+    }
+}
 
-    setSessions(newSessions);
+async function handleViewExistingPlan() {
+    try {
+        setLoading(true);
+
+        const existingPlan = await getDailyPlan(today);
+
+        if (!existingPlan) {
+            setError("The existing plan could not be found.");
+            return;
+        }
+
+        setPlan(existingPlan);
+        setExistingPlanConflict(false);
+        setError("");
+
+    } catch (error) {
+        setError(error.message);
+    } finally {
+        setLoading(false);
+    }
 }
     return (
         <div className="planner-page">
@@ -99,8 +146,9 @@ function handleGeneratePlan(e) {
                             min="0.25"
                             max="24"
                             step="0.25"
-                            value={studyHours}
+                            value={plan ? plan.total_minutes / 60 : studyHours}
                             onChange={(e) => setStudyHours(e.target.value)}
+                            disabled={loading || loadingPlan || Boolean(plan)}
                             required
                         />
 
@@ -109,11 +157,37 @@ function handleGeneratePlan(e) {
                     <button
                         type="submit"
                         className="generate-plan-button"
+                        disabled={
+                            loading ||
+                            loadingPlan ||
+                            Boolean(plan) ||
+                            existingPlanConflict
+                        }
                     >
-                        Generate Study Plan
+                        {loading
+                            ? "Loading..."
+                            : plan
+                                ? "Plan Already Created"
+                                : "Generate Study Plan"}
                     </button>
 
                 </form>
+                {error && (
+    <p className="planner-error" role="alert">
+        {error}
+    </p>
+)}
+
+{existingPlanConflict && (
+    <button
+        type="button"
+        className="generate-plan-button"
+        onClick={handleViewExistingPlan}
+        disabled={loading}
+    >
+        View Existing Plan
+    </button>
+)}
 
             </div>
             <div className="recommended-sessions">
@@ -136,31 +210,35 @@ function handleGeneratePlan(e) {
     </div>
 
     <div className="session-list">
+        {loadingPlan && <p>Loading study plan...</p>}
+
+{!loadingPlan && !plan && (
+    <p>No study plan created for today.</p>
+)}
 
         {sessions.map((session) => (
-            <div className="session-item" key={session.id}>
+    <div className="session-item" key={session.id}>
 
-                <div className="session-info">
+        <div className="session-info">
 
-                    <h3>{session.name}</h3>
+            <h3>{session.course.name}</h3>
 
-                    <p>
-                        Exam {formatDate(session.examDate)}
-                        {" · "}
-                        Difficulty {session.difficulty}/5
-                        {" · "}
-                        Knowledge {session.knowledge}/5
-                    </p>
+            <p>
+                Exam {formatDate(session.course.exam_date.slice(0, 10))}
+                {" · "}
+                Difficulty {session.course.difficulty}/5
+                {" · "}
+                Knowledge {session.course.knowledge_level}/5
+            </p>
 
-                </div>
+        </div>
 
-                <span className="session-duration">
-                    {formatDuration(session.duration)}
-                </span>
+        <span className="session-duration">
+            {formatDuration(session.planned_minutes)}
+        </span>
 
-            </div>
-        ))}
-
+    </div>
+))}
     </div>
 
 </div>
