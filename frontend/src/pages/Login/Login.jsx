@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../../services/authService";
+import { setAuthSession } from "../../services/authSession";
 import { useState } from "react";
 import { GraduationCap } from "lucide-react";
 import "./Login.css";
@@ -8,9 +10,17 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
+
+    if (loading) {
+        return;
+    }
+
+    setError("");
 
     if (email.trim() === "") {
         setError("Please enter your email address.");
@@ -22,10 +32,36 @@ function Login() {
         return;
     }
 
-    setError("");
-    console.log("Form validation successful");
-}
+    try {
+        setLoading(true);
 
+        const data = await loginUser({
+            email: email.trim(),
+            password: password
+        });
+
+        if (!data?.token || !data?.user) {
+            setError("Invalid server response.");
+            return;
+        }
+
+        setAuthSession({
+            token: data.token,
+            user: data.user
+        });
+
+        navigate("/dashboard", { replace: true });
+
+    } catch (error) {
+        setError(
+            error.status
+                ? error.message
+                : "Unable to connect to the server."
+        );
+    } finally {
+        setLoading(false);
+    }
+}
   return (
     <div className="login-page">
 
@@ -68,8 +104,12 @@ function Login() {
           </div>
           {error && <p className="error-message">{error}</p>}
 
-          <button type="submit" className="login-button">
-            Sign In
+          <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+          >
+              {loading ? "Signing In..." : "Sign In"}
           </button>
 
         </form>

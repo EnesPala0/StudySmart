@@ -6,3 +6,9 @@ export function registerUser(userData) {
         body: userData
     });
 }
+export function loginUser(credentials) {
+    return apiRequest("/auth/login", {
+        method: "POST",
+        body: credentials
+    });
+}
