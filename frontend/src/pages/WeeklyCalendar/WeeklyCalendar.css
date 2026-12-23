@@ -141,3 +141,26 @@
         font-size: 12px;
     }
 }
+.calendar-empty {
+    font-size: 13px;
+    color: #9ca3af;
+    text-align: center;
+    padding: 12px 0;
+}
+
+.completed-session .calendar-session-name {
+    text-decoration: line-through;
+    color: #6b7280;
+}
+
+.calendar-session-status {
+    font-size: 12px;
+    font-weight: 500;
+    color: #15803d;
+}
+
+.calendar-error {
+    font-size: 14px;
+    color: #dc2626;
+    margin-bottom: 16px;
+}
