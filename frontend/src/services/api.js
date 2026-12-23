@@ -1,3 +1,8 @@
+import {
+    getAuthSession,
+    clearAuthSession
+} from "./authSession";
+
 const BASE_URL =
     import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 
@@ -24,16 +29,29 @@ export async function apiRequest(
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-        const error = new Error(
-            response.status >= 500
-                ? "Server error. Please try again."
-                : data?.error || "Request failed."
+
+    if (
+        response.status === 401 &&
+        token &&
+        getAuthSession()?.token === token
+    ) {
+        clearAuthSession();
+
+        window.dispatchEvent(
+            new Event("auth:expired")
         );
-
-        error.status = response.status;
-
-        throw error;
     }
+
+    const error = new Error(
+        response.status >= 500
+            ? "Server error. Please try again."
+            : data?.error || "Request failed."
+    );
+
+    error.status = response.status;
+
+    throw error;
+}
 
     return data;
 }

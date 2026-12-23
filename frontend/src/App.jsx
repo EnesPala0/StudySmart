@@ -1,3 +1,4 @@
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
@@ -14,7 +15,7 @@ function App() {
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-
+            <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
 
                 <Route path="/dashboard" element={<Dashboard />} />
@@ -25,6 +26,7 @@ function App() {
 
                 <Route path="/calendar" element={<WeeklyCalendar />} />
 
+            </Route>
             </Route>
             
         </Routes>

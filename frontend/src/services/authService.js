@@ -12,3 +12,9 @@ export function loginUser(credentials) {
         body: credentials
     });
 }
+export function checkAuth(token) {
+    return apiRequest("/auth/check", {
+        method: "GET",
+        token: token
+    });
+}
