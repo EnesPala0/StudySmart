@@ -37,7 +37,7 @@ StudySmart focuses specifically on distributing available study time across cour
 
 The first version allows one study plan per user per date. Courses with exams before the selected date are excluded. Soft-deleted courses remain accessible in previous plans. Plan editing and recreation, progress charts, Pomodoro timers and dark mode are outside the required first-version scope.
 
-The core backend is implemented and manually tested with Postman. Frontend/API integration and end-to-end testing are in progress.
+The backend and frontend have been integrated. The team conducted manual API tests with Postman and tested the integrated application through its web interface. The first working version supports authentication, course management, daily plan generation, session completion and a weekly calendar.
 
 ## 4. Design
 
@@ -64,13 +64,8 @@ The backend calculates each eligible course's priority and study duration:
 
 Courses with closer exams, higher difficulty or lower knowledge receive more weight. Fractional minutes are rounded down and leftover minutes are distributed by largest fractional remainder.
 
-For example, with 120 available minutes:
+For example, the application's 180-minute plan on 23 December 2026 allocated 49 minutes to Software Engineering, 48 minutes to Computer Architecture and 83 minutes to Operating Systems. The allocated time sums to 180 minutes.
 
-| Course | Priority | Study minutes |
-| --- | ---: | ---: |
-| A | 30 | 60 |
-| B | 20 | 40 |
-| C | 10 | 20 |
-| **Total** | **60** | **120** |
+![Generated daily study plan](docs/screenshots/studyplanner.png)
 
 The API endpoints and request formats are documented in [docs/api.md](docs/api.md).
